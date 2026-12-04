@@ -12,14 +12,32 @@ namespace ECommerce.InfraStructure.DataSeeding
     {
         public async Task SeedDataAsync(CancellationToken ct = default)
         {
+            await MigrateDatabaseAsync(ct);
+            await SeedCatalogAsync(ct);
+        }
+
+        private async Task MigrateDatabaseAsync(CancellationToken ct)
+        {
             try
             {
-                var pendingMigrations = await _dbContext.Database.GetPendingMigrationsAsync();
-                if (pendingMigrations.Any())
+                var pendingMigrations = (await _dbContext.Database.GetPendingMigrationsAsync(ct)).ToList();
+                if (pendingMigrations.Count > 0)
                 {
-                    await _dbContext.Database.MigrateAsync();
+                    _logger.LogInformation("Applying {Count} pending migration(s)", pendingMigrations.Count);
+                    await _dbContext.Database.MigrateAsync(ct);
                 }
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                _logger.LogCritical(ex, "Database migration failed");
+                throw;
+            }
+        }
 
+        private async Task SeedCatalogAsync(CancellationToken ct)
+        {
+            try
+            {
                 //Seed initial data if necessary
                 var seedRoot = Path.Combine(AppContext.BaseDirectory, "DataSeed");
 
@@ -29,40 +47,50 @@ namespace ECommerce.InfraStructure.DataSeeding
 
                 var result = await _dbContext.SaveChangesAsync(ct);
 
-                if(result > 0)
+                if (result > 0)
                 {
-                    _logger.LogInformation($"{result} Rows Added");
+                    _logger.LogInformation("{Count} rows added", result);
                 }
                 else
                 {
-                    _logger.LogInformation("Database is Already Seeded");
+                    _logger.LogInformation("Database is already seeded");
                 }
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                _logger.LogError(ex, ex.Message);
+                _logger.LogCritical(ex, "Data seeding failed");
+                throw;
             }
         }
 
-            private async Task SeedIfEmptyAsync<T, TKey>(String rootPath, String fileName, CancellationToken ct = default) where T : BaseEntity<TKey>
+        private async Task SeedIfEmptyAsync<T, TKey>(string rootPath, string fileName, CancellationToken ct = default) where T : BaseEntity<TKey>
         {
             if (await _dbContext.Set<T>().AnyAsync(ct))
             {
-                _logger.LogInformation("Table Already has Data");
+                _logger.LogInformation("Table {Entity} already has data", typeof(T).Name);
                 return; // Data already exists, no need to seed
             }
 
             var filePath = Path.Combine(rootPath, fileName);
             if (!File.Exists(filePath))
             {
-                _logger.LogWarning($"Data file '{fileName}' not found in '{rootPath}'. Skipping seeding for {typeof(T).Name}.");
+                _logger.LogWarning("Data file '{FileName}' not found in '{RootPath}'. Skipping seeding for {Entity}.", fileName, rootPath, typeof(T).Name);
+                return;
             }
 
-            using var fileStream = File.OpenRead(filePath);
-            var items = await JsonSerializer.DeserializeAsync<List<T>>(fileStream, new JsonSerializerOptions()
+            List<T>? items;
+            try
             {
-                PropertyNameCaseInsensitive = true
-            }, ct);
+                await using var fileStream = File.OpenRead(filePath);
+                items = await JsonSerializer.DeserializeAsync<List<T>>(fileStream, new JsonSerializerOptions()
+                {
+                    PropertyNameCaseInsensitive = true
+                }, ct);
+            }
+            catch (JsonException ex)
+            {
+                throw new InvalidOperationException($"Seed file '{fileName}' contains invalid JSON.", ex);
+            }
 
             if (items?.Any() ?? false)
             {

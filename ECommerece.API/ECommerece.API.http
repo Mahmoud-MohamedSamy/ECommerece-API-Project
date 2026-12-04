@@ -1,6 +1,21 @@
-@ECommerece.API_HostAddress = http://localhost:5081
+@host = https://localhost:7080
 
-GET {{ECommerece.API_HostAddress}}/weatherforecast/
+### Get all products
+GET {{host}}/api/products
 Accept: application/json
 
-###
+### Get product by id
+GET {{host}}/api/products/5
+Accept: application/json
+
+### Get product that does not exist (expect 404)
+GET {{host}}/api/products/999
+Accept: application/json
+
+### Get brands
+GET {{host}}/api/products/brands
+Accept: application/json
+
+### Get types
+GET {{host}}/api/products/types
+Accept: application/json

@@ -23,7 +23,7 @@ namespace ECommerce.InfraStructure.Configurations
 
             builder.Property(x => x.Name).IsRequired().HasMaxLength(100);
 
-            builder.Property(x => x.Description).HasMaxLength(300);
+            builder.Property(x => x.Description).HasMaxLength(500);
 
             builder.Property(x => x.PictureUrl).HasMaxLength(200);
 

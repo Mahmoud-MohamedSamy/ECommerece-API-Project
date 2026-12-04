@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Text;
 using ECommerce.Domain.Contracts;
 using ECommerce.InfraStructure.DataSeeding;
+using ECommerce.InfraStructure.Repositories;
 
 namespace ECommerce.InfraStructure
 {
@@ -19,6 +20,7 @@ namespace ECommerce.InfraStructure
             });
 
             services.AddScoped<IDataSeeder, CatalogDataSeeder>();
+            services.AddScoped<IUnitOfWork, UnitOfWork>();
 
             return services;
         }
