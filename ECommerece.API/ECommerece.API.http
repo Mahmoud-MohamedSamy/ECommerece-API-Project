@@ -1,6 +1,6 @@
 @host = https://localhost:7080
 
-### Get all products
+### Get all products (default: sorted by name, page 1, 5 per page)
 GET {{host}}/api/products
 Accept: application/json
 
@@ -18,4 +18,36 @@ Accept: application/json
 
 ### Get types
 GET {{host}}/api/products/types
+Accept: application/json
+
+### Filter by brand
+GET {{host}}/api/products?brandId=2
+Accept: application/json
+
+### Filter by type
+GET {{host}}/api/products?typeId=3
+Accept: application/json
+
+### Filter by brand and type
+GET {{host}}/api/products?brandId=2&typeId=1
+Accept: application/json
+
+### Search by name
+GET {{host}}/api/products?search=jacket
+Accept: application/json
+
+### Sort by price, highest first
+GET {{host}}/api/products?sort=PriceDesc
+Accept: application/json
+
+### Sort by name, Z to A
+GET {{host}}/api/products?sort=NameDesc
+Accept: application/json
+
+### Page 2, 5 per page
+GET {{host}}/api/products?pageIndex=2&pageSize=5
+Accept: application/json
+
+### Everything together
+GET {{host}}/api/products?brandId=2&sort=PriceAsc&pageIndex=1&pageSize=2
 Accept: application/json

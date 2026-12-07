@@ -9,8 +9,8 @@ namespace ECommerece.API.Controllers
     public class ProductsController(IProductService productService) : ControllerBase
     {
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<ProductDto>>> GetAllProducts()
-            => Ok(await productService.GetAllProductsAsync());
+        public async Task<ActionResult<PaginatedResult<ProductDto>>> GetAllProducts([FromQuery] ProductQueryParams queryParams)
+            => Ok(await productService.GetAllProductsAsync(queryParams));
 
         [HttpGet("{id:int}")]
         public async Task<ActionResult<ProductDto>> GetProduct(int id)

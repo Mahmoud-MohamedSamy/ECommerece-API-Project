@@ -8,38 +8,26 @@ namespace ECommerce.InfraStructure.Repositories
     internal class GenericRepository<TEntity, TKey>(StoreDbContext dbContext)
         : IGenericRepository<TEntity, TKey> where TEntity : BaseEntity<TKey>
     {
-        private IEnumerable<string> ReferenceNavigations
-            => dbContext.Model.FindEntityType(typeof(TEntity))?
-                   .GetNavigations()
-                   .Where(navigation => !navigation.IsCollection)
-                   .Select(navigation => navigation.Name)
-               ?? Array.Empty<string>();
-
         public async Task<TEntity?> GetByIdAsync(TKey id)
-        {
-            var entity = await dbContext.Set<TEntity>().FindAsync(id);
-            if (entity is null)
-                return null;
-
-            foreach (var navigation in ReferenceNavigations)
-            {
-                await dbContext.Entry(entity).Reference(navigation).LoadAsync();
-            }
-
-            return entity;
-        }
+            => await dbContext.Set<TEntity>().FindAsync(id);
 
         public async Task<IEnumerable<TEntity>> GetAllAsync()
-        {
-            IQueryable<TEntity> query = dbContext.Set<TEntity>();
+            => await dbContext.Set<TEntity>().ToListAsync();
 
-            foreach (var navigation in ReferenceNavigations)
-            {
-                query = query.Include(navigation);
-            }
+        public async Task<TEntity?> GetByIdAsync(ISpecification<TEntity, TKey> specification)
+            => await SpecificationEvaluator
+                .CreateQuery(dbContext.Set<TEntity>(), specification)
+                .FirstOrDefaultAsync();
 
-            return await query.ToListAsync();
-        }
+        public async Task<IEnumerable<TEntity>> GetAllAsync(ISpecification<TEntity, TKey> specification)
+            => await SpecificationEvaluator
+                .CreateQuery(dbContext.Set<TEntity>(), specification)
+                .ToListAsync();
+
+        public async Task<int> CountAsync(ISpecification<TEntity, TKey> specification)
+            => await SpecificationEvaluator
+                .CreateQuery(dbContext.Set<TEntity>(), specification)
+                .CountAsync();
 
         public void Add(TEntity entity) => dbContext.Set<TEntity>().Add(entity);
 

@@ -6,6 +6,9 @@ namespace ECommerce.Domain.Contracts
     {
         Task<TEntity?> GetByIdAsync(TKey id);
         Task<IEnumerable<TEntity>> GetAllAsync();
+        Task<TEntity?> GetByIdAsync(ISpecification<TEntity, TKey> specification);
+        Task<IEnumerable<TEntity>> GetAllAsync(ISpecification<TEntity, TKey> specification);
+        Task<int> CountAsync(ISpecification<TEntity, TKey> specification);
         void Add(TEntity entity);
         void Update(TEntity entity);
         void Delete(TEntity entity);
