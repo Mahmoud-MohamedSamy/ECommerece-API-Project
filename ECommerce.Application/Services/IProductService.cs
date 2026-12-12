@@ -1,12 +1,13 @@
+using ECommerce.Application.Common;
 using ECommerce.Application.DTOs;
 
 namespace ECommerce.Application.Services
 {
     public interface IProductService
     {
-        Task<PaginatedResult<ProductDto>> GetAllProductsAsync(ProductQueryParams queryParams);
-        Task<ProductDto?> GetProductByIdAsync(int id);
-        Task<IEnumerable<BrandDto>> GetAllBrandsAsync();
-        Task<IEnumerable<TypeDto>> GetAllTypesAsync();
+        Task<Result<PaginatedResult<ProductDto>>> GetAllProductsAsync(ProductQueryParams queryParams, CancellationToken ct = default);
+        Task<Result<ProductDto>> GetProductByIdAsync(int id, CancellationToken ct = default);
+        Task<Result<IEnumerable<BrandDto>>> GetAllBrandsAsync(CancellationToken ct = default);
+        Task<Result<IEnumerable<TypeDto>>> GetAllTypesAsync(CancellationToken ct = default);
     }
 }

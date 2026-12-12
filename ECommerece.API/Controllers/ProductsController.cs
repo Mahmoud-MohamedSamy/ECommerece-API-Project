@@ -4,27 +4,24 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace ECommerece.API.Controllers
 {
-    [ApiController]
     [Route("api/[controller]")]
-    public class ProductsController(IProductService productService) : ControllerBase
+    public class ProductsController(IProductService productService) : ApiControllerBase
     {
         [HttpGet]
-        public async Task<ActionResult<PaginatedResult<ProductDto>>> GetAllProducts([FromQuery] ProductQueryParams queryParams)
-            => Ok(await productService.GetAllProductsAsync(queryParams));
+        public async Task<ActionResult<PaginatedResult<ProductDto>>> GetAllProducts(
+            [FromQuery] ProductQueryParams queryParams, CancellationToken cancellationToken)
+            => HandleResult(await productService.GetAllProductsAsync(queryParams, cancellationToken));
 
         [HttpGet("{id:int}")]
-        public async Task<ActionResult<ProductDto>> GetProduct(int id)
-        {
-            var product = await productService.GetProductByIdAsync(id);
-            return product is null ? NotFound() : Ok(product);
-        }
+        public async Task<ActionResult<ProductDto>> GetProduct(int id, CancellationToken cancellationToken)
+            => HandleResult(await productService.GetProductByIdAsync(id, cancellationToken));
 
         [HttpGet("brands")]
-        public async Task<ActionResult<IEnumerable<BrandDto>>> GetAllBrands()
-            => Ok(await productService.GetAllBrandsAsync());
+        public async Task<ActionResult<IEnumerable<BrandDto>>> GetAllBrands(CancellationToken cancellationToken)
+            => HandleResult(await productService.GetAllBrandsAsync(cancellationToken));
 
         [HttpGet("types")]
-        public async Task<ActionResult<IEnumerable<TypeDto>>> GetAllTypes()
-            => Ok(await productService.GetAllTypesAsync());
+        public async Task<ActionResult<IEnumerable<TypeDto>>> GetAllTypes(CancellationToken cancellationToken)
+            => HandleResult(await productService.GetAllTypesAsync(cancellationToken));
     }
 }

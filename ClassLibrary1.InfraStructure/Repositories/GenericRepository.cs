@@ -8,26 +8,26 @@ namespace ECommerce.InfraStructure.Repositories
     internal class GenericRepository<TEntity, TKey>(StoreDbContext dbContext)
         : IGenericRepository<TEntity, TKey> where TEntity : BaseEntity<TKey>
     {
-        public async Task<TEntity?> GetByIdAsync(TKey id)
-            => await dbContext.Set<TEntity>().FindAsync(id);
+        public async Task<TEntity?> GetByIdAsync(TKey id, CancellationToken ct = default)
+            => await dbContext.Set<TEntity>().FindAsync(new object?[] { id }, ct);
 
-        public async Task<IEnumerable<TEntity>> GetAllAsync()
-            => await dbContext.Set<TEntity>().ToListAsync();
+        public async Task<IEnumerable<TEntity>> GetAllAsync(CancellationToken ct = default)
+            => await dbContext.Set<TEntity>().AsNoTracking().ToListAsync(ct);
 
-        public async Task<TEntity?> GetByIdAsync(ISpecification<TEntity, TKey> specification)
+        public async Task<TEntity?> GetByIdAsync(ISpecification<TEntity, TKey> specification, CancellationToken ct = default)
             => await SpecificationEvaluator
-                .CreateQuery(dbContext.Set<TEntity>(), specification)
-                .FirstOrDefaultAsync();
+                .CreateQuery(dbContext.Set<TEntity>().AsNoTracking(), specification)
+                .FirstOrDefaultAsync(ct);
 
-        public async Task<IEnumerable<TEntity>> GetAllAsync(ISpecification<TEntity, TKey> specification)
+        public async Task<IEnumerable<TEntity>> GetAllAsync(ISpecification<TEntity, TKey> specification, CancellationToken ct = default)
             => await SpecificationEvaluator
-                .CreateQuery(dbContext.Set<TEntity>(), specification)
-                .ToListAsync();
+                .CreateQuery(dbContext.Set<TEntity>().AsNoTracking(), specification)
+                .ToListAsync(ct);
 
-        public async Task<int> CountAsync(ISpecification<TEntity, TKey> specification)
+        public async Task<int> CountAsync(ISpecification<TEntity, TKey> specification, CancellationToken ct = default)
             => await SpecificationEvaluator
-                .CreateQuery(dbContext.Set<TEntity>(), specification)
-                .CountAsync();
+                .CreateQuery(dbContext.Set<TEntity>().AsNoTracking(), specification)
+                .CountAsync(ct);
 
         public void Add(TEntity entity) => dbContext.Set<TEntity>().Add(entity);
 
