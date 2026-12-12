@@ -1,5 +1,6 @@
 using AutoMapper;
 using ECommerce.Application.DTOs;
+using ECommerce.Domain.Entities.Basket;
 using ECommerce.Domain.Entities.Products;
 
 namespace ECommerce.Application.Mapping
@@ -15,6 +16,9 @@ namespace ECommerce.Application.Mapping
 
             CreateMap<ProductBrand, BrandDto>();
             CreateMap<ProductType, TypeDto>();
+
+            CreateMap<CustomerBasket, BasketDto>().ReverseMap();
+            CreateMap<BasketItem, BasketItemDto>().ReverseMap();
         }
     }
 }

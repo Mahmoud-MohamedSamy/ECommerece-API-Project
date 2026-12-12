@@ -51,3 +51,38 @@ Accept: application/json
 ### Everything together
 GET {{host}}/api/products?brandId=2&sort=PriceAsc&pageIndex=1&pageSize=2
 Accept: application/json
+
+### Create or update a basket
+POST {{host}}/api/baskets
+Content-Type: application/json
+
+{
+  "id": "basket1",
+  "items": [
+    {
+      "id": 1,
+      "name": "Classic White T-Shirt",
+      "pictureUrl": "https://localhost:7080/images/products/ClassicWhiteTShirt.jpeg",
+      "price": 120,
+      "quantity": 2
+    },
+    {
+      "id": 5,
+      "name": "Formal Blazer",
+      "pictureUrl": "https://localhost:7080/images/products/FormalBlazer.jpg",
+      "price": 850,
+      "quantity": 1
+    }
+  ]
+}
+
+### Get a basket
+GET {{host}}/api/baskets?id=basket1
+Accept: application/json
+
+### Get a basket that does not exist (expect 404)
+GET {{host}}/api/baskets?id=does-not-exist
+Accept: application/json
+
+### Delete a basket
+DELETE {{host}}/api/baskets/basket1
